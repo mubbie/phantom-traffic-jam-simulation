@@ -20,6 +20,7 @@ from constants import (
     CAR_IMAGE_FILENAMES,
     COLLISION_DISTANCE,
     FAST_SPEED,
+    FLUCTUATION_FLOOR,
     FPS,
     NORMAL_SPEED,
     NUM_CARS,
@@ -172,6 +173,18 @@ class SimulationTests(unittest.TestCase):
             self.assertTrue(math.isfinite(x) and math.isfinite(y))
             self.assertGreaterEqual(c.speed, SLOW_SPEED)
             self.assertLessEqual(c.speed, FAST_SPEED)
+
+    def test_fluctuations_never_drop_below_floor(self):
+        # Random fluctuations alone must not slow cars below the floor; only
+        # braking behind another car may.
+        random.seed(1234)
+        cars = [Car(i * 30.0, FLUCTUATION_FLOOR, None) for i in range(12)]
+        cars.append(Car(359.0, SLOW_SPEED, None))
+        for _ in range(500):
+            fluctuate_speeds(cars)
+            for car in cars:
+                self.assertGreaterEqual(car.speed, FLUCTUATION_FLOOR)
+                self.assertLessEqual(car.speed, FAST_SPEED)
 
     def test_fps_and_timestep_independence(self):
         # Free-flowing single car should travel identical degrees in 5s at 10, 60, and 240 FPS.

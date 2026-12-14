@@ -21,6 +21,9 @@ FAST_SPEED = 2
 COLLISION_DISTANCE = 10 * CAR_RADIUS  # Minimum distance to avoid collisions
 MIN_FLUCTUATION = -0.2
 MAX_FLUCTUATION = 0.2
+# Random fluctuations never push a car below this speed; slower speeds come
+# only from braking behind another car.
+FLUCTUATION_FLOOR = 0.5
 
 # other constants
 CAR_ASSETS_DIR = Path(__file__).resolve().parent / 'assets'

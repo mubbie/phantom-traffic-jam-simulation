@@ -18,6 +18,7 @@ from colors import BLACK, GRASSY_GREEN, LANE_MARKINGS_COLOR, ROAD_COLOR
 from constants import (
     COLLISION_DISTANCE,
     FAST_SPEED,
+    FLUCTUATION_FLOOR,
     HEIGHT,
     MAX_FLUCTUATION,
     MIN_FLUCTUATION,
@@ -30,7 +31,8 @@ from constants import (
 TELEMETRY_FIELDNAMES = ['time', 'car_id', 'angle', 'speed', 'x', 'y']
 BASE_ROAD_HALF_WIDTH = 40
 BASE_CAR_SIZE = (35, 60)
-MAX_SUBSTEP_SCALE = 1.0
+# A 60 FPS frame jitters around 1.0 tick; only split frames that are clearly long.
+MAX_SUBSTEP_SCALE = 1.5
 
 
 class RotatedSpriteCache:
@@ -210,8 +212,8 @@ def fluctuate_speeds(cars: list[Car]) -> None:
     for car in cars:
         fluctuation = random.uniform(MIN_FLUCTUATION, MAX_FLUCTUATION)
         updated = car._speed + fluctuation
-        if updated < SLOW_SPEED:
-            updated = SLOW_SPEED
+        if updated < FLUCTUATION_FLOOR:
+            updated = FLUCTUATION_FLOOR
         elif updated > FAST_SPEED:
             updated = FAST_SPEED
         car.speed = updated

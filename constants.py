@@ -5,6 +5,8 @@ Date: 2024-06-08
 Constant Definitions
 """
 
+from pathlib import Path
+
 # screen dimensions
 WIDTH, HEIGHT = 1000, 1000
 
@@ -21,7 +23,7 @@ MIN_FLUCTUATION = -0.2
 MAX_FLUCTUATION = 0.2
 
 # other constants
-CAR_ASSETS_DIR = 'assets/'
+CAR_ASSETS_DIR = Path(__file__).resolve().parent / 'assets'
 TELEMETRY_FILE = 'telemetry/car_simulation_telemetry.csv'
 
 # car images

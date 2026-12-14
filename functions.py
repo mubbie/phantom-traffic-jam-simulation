@@ -15,7 +15,7 @@ import pygame
 
 # import from project
 from constants import (SLOW_SPEED, FAST_SPEED, NORMAL_SPEED, COLLISION_DISTANCE,
-                       NUM_CARS, MIN_FLUCTUATION, MAX_FLUCTUATION, WIDTH, HEIGHT, RADIUS)
+                       MIN_FLUCTUATION, MAX_FLUCTUATION, WIDTH, HEIGHT, RADIUS)
 from colors import LANE_MARKINGS_COLOR
 from car import Car
 
@@ -78,9 +78,8 @@ def avoid_collisions(cars: List[Car]):
     Args:
         cars (List[Car]): Cars current in the simulation
     """
-    for i in range(NUM_CARS):
-        car = cars[i]
-        next_car = cars[(i + 1) % NUM_CARS]
+    for i, car in enumerate(cars):
+        next_car = cars[(i + 1) % len(cars)]
         if distance(car.position(), next_car.position()) < COLLISION_DISTANCE:
             car.speed = min(car.speed, next_car.speed)
 
@@ -116,20 +115,23 @@ def collect_telemetry(telemetry_data: list, cars: List[Car], time_counter: int):
             'y': car.position()[1]
         })
 
-def write_telemetry(telemetry_file_path: str, telemetry_data: list):
+def write_telemetry(telemetry_file_path: str, telemetry_data: list, *, append=False):
     """Write telemetry data to a CSV file
 
     Args:
         telemetry_data (list): Telemetry data collected so far
     """
-    with open(telemetry_file_path, 'w', newline='', encoding='utf-8') as csvfile:
+    os.makedirs(os.path.dirname(telemetry_file_path) or '.', exist_ok=True)
+    mode = 'a' if append else 'w'
+    with open(telemetry_file_path, mode, newline='', encoding='utf-8') as csvfile:
         fieldnames = ['time', 'car_id', 'angle', 'speed', 'x', 'y']
         writer = csv.DictWriter(csvfile, fieldnames=fieldnames)
-        writer.writeheader()
+        if csvfile.tell() == 0:
+            writer.writeheader()
         for data in telemetry_data:
             writer.writerow(data)
          
-def load_car_asset_images(directory: str, filenames: list) -> list:
+def load_car_asset_images(directory, filenames: list) -> list:
     """Load car asset images for simulation
 
     Args:
@@ -139,4 +141,4 @@ def load_car_asset_images(directory: str, filenames: list) -> list:
     Returns:
         list: collection of car images
     """
-    return [pygame.image.load(f"{directory}{filename}") for filename in filenames]
+    return [pygame.image.load(os.path.join(directory, filename)) for filename in filenames]
